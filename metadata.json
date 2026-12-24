@@ -1,0 +1,10 @@
+{
+	"author": "Grades.com",
+	"email": "support@grades.com",
+	"website": "https://www.grades.com/integrations",
+	"version": "1.0.0",
+	"releaseDate": "2026-12-24",
+	"license": "MIT",
+	"compatible": "3.13,3.14,3.15,3.16,3.17,4.0",
+	"notes": ""
+}
