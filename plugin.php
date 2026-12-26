@@ -9,8 +9,6 @@
 
 use GradesCom\GradesReviewsBludit\WidgetCode;
 
-require_once __DIR__ . '/WidgetCode.php';
-
 class pluginGradesReviews extends Plugin
 {
     /** Where the default widget can be shown: hook name => label. */
@@ -20,6 +18,15 @@ class pluginGradesReviews extends Plugin
         'siteBodyEnd' => 'At the end of every page (for the floating badge)',
         'none' => 'Only where my theme calls gradesWidget()',
     ];
+
+    /**
+     * Loaded on first use, never when Bludit reads this file: Bludit treats every class
+     * declared while it loads plugin.php files as a plugin of its own.
+     */
+    private static function loadWidgetCode()
+    {
+        require_once __DIR__ . '/WidgetCode.php';
+    }
 
     public function init()
     {
@@ -36,6 +43,8 @@ class pluginGradesReviews extends Plugin
      */
     public function post()
     {
+        self::loadWidgetCode();
+
         if (isset($_POST['widgetCode'])) {
             $_POST['widgetCode'] = WidgetCode::filter($_POST['widgetCode']);
         }
@@ -87,6 +96,8 @@ class pluginGradesReviews extends Plugin
      */
     public function widget($input = null)
     {
+        self::loadWidgetCode();
+
         $settings = ($input === null || $input === '' || $input === [])
             ? WidgetCode::parse((string) $this->getValue('widgetCode', false))
             : WidgetCode::settings($input);

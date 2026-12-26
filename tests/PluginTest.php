@@ -42,7 +42,9 @@ foreach (['sanitize', 'log', 'text', 'filesystem', 'valid'] as $helper) {
 }
 require_once $root . '/bl-kernel/abstract/dbjson.class.php';
 require_once $root . '/bl-kernel/abstract/plugin.class.php';
+$declaredBefore = get_declared_classes();
 require __DIR__ . '/../plugin.php';
+$declaredByPlugin = array_values(array_diff(get_declared_classes(), $declaredBefore));
 
 $failures = 0;
 $check = static function (string $name, bool $ok) use (&$failures): void {
@@ -51,8 +53,11 @@ $check = static function (string $name, bool $ok) use (&$failures): void {
 };
 $loader = '<script src="https://app.grades.com/embed/widget.js" defer></script>';
 
+// Bludit makes a plugin out of every class declared while it loads plugin.php.
+$check('plugin.php declares only the plugin class', $declaredByPlugin === ['pluginGradesReviews']);
+
 $plugin = new pluginGradesReviews();
-$check('plugin reads its metadata', $plugin->author() === 'Grades.com' && $plugin->version() === '1.0.0');
+$check('plugin reads its metadata', $plugin->author() === 'Grades.com' && $plugin->version() === '1.0.1');
 $check('plugin is compatible with this Bludit version', $plugin->isCompatible());
 $check('nothing printed before setup', $plugin->pageEnd() === '' && $plugin->siteSidebar() === '' && $plugin->siteBodyEnd() === '');
 $check('settings form has the fields', str_contains($plugin->form(), 'name="widgetCode"') && str_contains($plugin->form(), 'name="placement"'));
